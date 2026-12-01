@@ -6,7 +6,7 @@ from src.ui import common_population
 from views.dashboard import render
 
 st.title("Stack Overflow 2026 Analytics App")
-st.caption("AI coding-assistant pilot for a DINUM project team · shared core · 2026 data only")
+st.caption("AI coding-assistant pilot for a DINUM project team")
 
 population = common_population()
 render(population)
