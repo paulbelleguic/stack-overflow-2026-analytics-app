@@ -70,7 +70,7 @@ def draw_experience_comparison(population, scope):
 
 
 def render(population):
-    st.title("Training and support")
+    st.title("Axis 5 — Training and support")
     st.caption("How developers learn AI skills and what they consider when adopting AI tools at work.")
 
     use_filter = st.sidebar.selectbox(
