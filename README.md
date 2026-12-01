@@ -1,16 +1,12 @@
 # Stack Overflow 2026 Analytics App
 
-**Educational sponsor:** a DINUM project team planning a pilot of AI coding assistants.
+This interactive dashboard explores how developers in France use AI at work, what they trust and what support they need. The project is an educational case for a DINUM team planning an AI coding-assistant pilot.
 
-**Business question:** which uses, tools, verification practices and training needs should be prioritised for an initial pilot?
-
-The app brings together a main dashboard and five Streamlit pages covering AI adoption, tools, tasks, trust and verification, and support. The dashboard proposes including verification in the pilot.
+**Pilot question:** Which uses, tools, verification practices and training needs should the team prioritise? The dashboard suggests including a verification step alongside access to tools, then evaluating that step during the pilot.
 
 ## Run from a fresh clone in WSL
 
-On Windows, use **Ubuntu in WSL**, not Docker Desktop's WSL distribution. Open Ubuntu, or run `wsl -d Ubuntu` from PowerShell. Keep the project under the Linux home directory and recreate the environment there; do not copy a Windows `.venv`.
-
-Prerequisites inside Ubuntu: Git and [uv](https://docs.astral.sh/uv/getting-started/installation/). After the owner has granted repository access:
+Install Git and [uv](https://docs.astral.sh/uv/getting-started/installation/). On Windows, open Ubuntu with `wsl -d Ubuntu` and work in your Linux home directory. The project uses Python 3.12, which uv can install when needed.
 
 ```bash
 mkdir -p ~/projects
@@ -18,70 +14,64 @@ cd ~/projects
 git clone https://github.com/paulbelleguic/stack-overflow-2026-analytics-app.git
 cd stack-overflow-2026-analytics-app
 uv sync --locked
-uv run python scripts/download_data.py
-uv run streamlit run app.py
+uv run --locked python scripts/download_data.py
+uv run --locked streamlit run app.py
 ```
 
-Open `http://localhost:8501` in the Windows browser. Stop the app with Ctrl+C. `code .` from Ubuntu opens the project in VS Code with the WSL extension. The Python version is 3.12; uv can install it if necessary.
+Open [the dashboard](http://localhost:8501) in your browser. Use the sidebar to switch pages. Stop the server with `Ctrl+C`. The two official CSVs take about 123 MB and are downloaded to the Git-ignored folder `data/raw/2026/`.
 
-The downloader uses the official Git LFS media URLs, not raw pointers. It downloads absent CSVs into ignored `data/raw/2026/`, reports errors, and checks expected CSV headers. About 123 MB is needed for the data, plus the environment. The app uses the same downloader if the files are missing at startup.
+## Explore the dashboard and five axes
 
-## Current files
+The sidebar filters by role and professional experience. Each axis adds controls suited to its question. Figures show the population, year and answer counts used for their calculations.
 
-| File | Responsibility |
-|---|---|
-| `app.py` | Common dashboard entry point |
-| `src/data.py` | Download and read the CSV files |
-| `src/population.py` | Define the common population and derived fields |
-| `src/filters.py` | Filter a population without Streamlit |
-| `src/analysis/common.py` | Shared frequencies and known-answer rates |
-| `src/cache.py` | Cache the prepared public data and schema |
-| `src/ui.py` | Common filter controls, charts, population captions and question notes |
-| `views/dashboard.py` | Main dashboard message and interface |
-| `notebooks/00_shared_audit.ipynb` | Shared exploration of scope and response coverage |
-| `axes/`, `pages/` | Axis notebooks, calculation modules, views and Streamlit page entries |
+| Page | Question | Documentation | Exploration |
+| --- | --- | --- | --- |
+| Adoption | How does reported AI use vary by experience and role? | [Guide](axes/axis_1/README.md) | [Notebook](axes/axis_1/exploration.ipynb) |
+| Tools | Which assistants have respondents used, and which do they want to try? | [Guide](axes/axis_2/README.md) | [Notebook](axes/axis_2/exploration.ipynb) |
+| Tasks | Which tasks do respondents use AI for, expect to use it more for, or plan to keep without AI? | [Guide](axes/axis_3/README.md) | [Notebook](axes/axis_3/exploration.ipynb) |
+| Verification | Which checks do respondents report before using AI-generated answers, and how do these vary with trust? | [Guide](axes/axis_4/README.md) | [Notebook](axes/axis_4/exploration.ipynb) |
+| Support | How do respondents learn AI skills, and what would help them adopt AI at work? | [Guide](axes/axis_5/README.md) | [Notebook](axes/axis_5/exploration.ipynb) |
 
-## Population and care with interpretation
-
-2026 respondents in France who selected `I create code as a primary part of my job`: **628 eligible respondents**, from 794 in France and 30,903 overall. They are volunteers across industries, not a sample of DINUM staff or a representative estimate of the French developer workforce.
-
-Question-specific rates use the people who answered that field; missing values stay unknown. Multiple selections count each person once per choice, so percentages can add to more than 100%. The dashboard's provisional direction is to examine verification alongside access to tools. It is not a demonstrated effect of a policy or proof of tool quality.
-
-## Shared exploration and manual checking
+To rerun the notebooks, start JupyterLab from the repository root. The [shared audit notebook](notebooks/00_shared_audit.ipynb) explains the population and response coverage.
 
 ```bash
-uv run python scripts/audit_data.py
 uv sync --locked --group exploration
-uv run jupyter lab
+uv run --locked --group exploration jupyter lab
 ```
 
-Check the selected count, answer counts, empty filters and captions in the app. The shared audit notebook locates the root from the project folder or `notebooks/`. See the [trust and verification guide](axes/axis_4/README.md) for the axis 4 notebook and checks.
+To regenerate [the data audit](docs/DATA_AUDIT.md), run `uv run --locked python scripts/audit_data.py`. The command rewrites that report.
 
-## Group progression
+## Data and interpretation
 
-1. Review the data, framing, mockup and architecture together on the common core.
-2. Agree on the five owners and finish the common core on `main`.
-3. Each owner creates **their own** `axis-1` to `axis-5` branch from up-to-date `main`.
-4. On that branch: explore in a notebook, formulate and examine a hypothesis, then build calculations and the axis page with its own controls.
-5. Review and merge the completed contributions into `main`, preserving their actual commits.
-6. Check the combined app, reproduce setup, explain choices and capture the two required screenshots.
-7. Online deployment is an optional bonus, not a prerequisite to local development.
+The eligible population is **628 respondents in France who said coding is a primary part of their job**, out of 794 respondents in France and 30,903 overall. Participants volunteered for the 2026 online survey and span multiple industries. The results describe their reported behaviour and perceptions. They provide exploratory evidence for the pilot, with limited scope for generalising to the French developer workforce or DINUM staff.
 
-## Documentation
+Each question or comparison uses its own denominator. Missing responses remain unknown. Multiple-choice shares may total more than 100% because a respondent can select several options. The analysis covers 2026. A future comparison with 2025 would require documented harmonisation of the questions and answers. [Data method](docs/DATA_METHOD.md) · [2025 harmonisation policy](docs/HARMONISATION.md)
 
-- [Framing and proposed axes](docs/FRAMING.md)
-- [Architecture](docs/ARCHITECTURE.md)
-- [Data coverage](docs/DATA_AUDIT.md)
-- [Sources and denominators](docs/DATA_METHOD.md)
-- [Ownership and integration](docs/TEAM_PLAN.md)
-- [2025 comparison policy](docs/HARMONISATION.md)
-- [Real local progress](docs/PROGRESS.md)
-- [Validation status](docs/VALIDATION.md)
-- [Submission checklist](docs/SUBMISSION.md)
-- [Dashboard and navigation mockup](docs/MOCKUP.md)
+## Architecture
 
-Private French group instructions are kept outside the repository.
+```text
+Official response and schema CSVs
+  → download, validate and load
+  → prepare and cache the shared population
+  → apply shared filters and page controls
+  → compute summaries
+  → render the dashboard and five axis pages
+```
 
-## Source
+| Responsibility | Files and functions |
+| --- | --- |
+| Download and load | [`src/data.py`](src/data.py) downloads missing files with `ensure_data` and reads them with `load_responses` and `load_schema`. |
+| Prepare and filter | [`src/population.py`](src/population.py) defines the scope and derived variables in `prepare_population`. [`src/filters.py`](src/filters.py) applies the role and experience selections. |
+| Cache and controls | [`src/cache.py`](src/cache.py) caches the prepared population and question schema with `@st.cache_data`. [`src/ui.py`](src/ui.py) exposes the shared controls through `common_population`. |
+| Analyse | [`src/analysis/common.py`](src/analysis/common.py) provides shared frequencies and rates. Each axis's `analysis.py` handles its own calculations independently of Streamlit. |
+| Render | [`app.py`](app.py) opens the [main dashboard](views/dashboard.py). The five entries in [`pages/`](pages/) load the shared population and call the corresponding `view.py`. |
 
-[Stack Overflow Developer Survey 2026](https://survey.stackoverflow.co/2026), [official archive](https://github.com/StackExchange/Survey/tree/main/packages/archive/2026), data under ODbL 1.0 and contents under DbCL 1.0. The [archived question bank](https://github.com/StackExchange/Survey/tree/releases/2026/questions) documents wording, options and routing. The 2026 questionnaire archive is interactive. No 2025 comparison is enabled and no affiliation with DINUM or Stack Overflow is claimed.
+Streamlit keeps the shared role and experience choices in the browser session under `global_roles` and `global_experience`. Axis widgets use their own keys. Raw responses stay in the data layer, and views recompute their summaries when filters change.
+
+## Group submission
+
+The group submits the repository link and two screenshots from the integrated app, one of the main dashboard and one of any axis. See the [submission checklist](docs/SUBMISSION.md) for the trainer access and presentation requirements.
+
+## Source and licence
+
+Data comes from the **Stack Overflow Developer Survey 2026**. The survey data is licensed under ODbL 1.0 and its contents under DbCL 1.0. [Published results](https://survey.stackoverflow.co/2026) · [Official data archive](https://github.com/StackExchange/Survey/tree/main/packages/archive/2026)
