@@ -1,12 +1,10 @@
 # Stack Overflow 2026 Analytics App
 
-## Shared core — before individual axis development
-
 **Educational sponsor:** a DINUM project team planning a pilot of AI coding assistants.
 
 **Business question:** which uses, tools, verification practices and training needs should be prioritised for an initial pilot?
 
-This version contains the common data loading, population, shared logic, filters, a shared audit notebook and the main dashboard. The five individual axes are deliberately not implemented. The group must review the core together before each owner starts their branch.
+The app brings together a main dashboard and five Streamlit pages covering AI adoption, tools, tasks, trust and verification, and support. The dashboard proposes including verification in the pilot.
 
 ## Run from a fresh clone in WSL
 
@@ -41,7 +39,7 @@ The downloader uses the official Git LFS media URLs, not raw pointers. It downlo
 | `src/ui.py` | Common filter controls, charts, population captions and question notes |
 | `views/dashboard.py` | Main dashboard message and interface |
 | `notebooks/00_shared_audit.ipynb` | Shared exploration of scope and response coverage |
-| `axes/`, `pages/` | Entry locations for future member contributions; no individual implementations yet |
+| `axes/`, `pages/` | Axis notebooks, calculation modules, views and Streamlit page entries |
 
 ## Population and care with interpretation
 
@@ -57,7 +55,7 @@ uv sync --locked --group exploration
 uv run jupyter lab
 ```
 
-Check the selected count, answer counts, empty filters and captions in the app. Notebooks locate the root from either the project folder or `notebooks/`.
+Check the selected count, answer counts, empty filters and captions in the app. The shared audit notebook locates the root from the project folder or `notebooks/`. See the [trust and verification guide](axes/axis_4/README.md) for the axis 4 notebook and checks.
 
 ## Group progression
 
