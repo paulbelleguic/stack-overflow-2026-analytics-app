@@ -20,7 +20,7 @@ def render(population):
         population = population.loc[population["ai_user"].eq(True)]
         scope = "AI use filter: reported current AI users"
 
-    st.title("Trust and verification")
+    st.title("Axis 4 — Trust and verification")
     st.write("Which checks do people report before using AI-generated answers, and how do these checks vary with trust?")
     st.caption("Voluntary 2026 survey responses from people in France who code as their primary job. Selected after all filters: "
                f"n={len(population):,}.")
@@ -83,7 +83,16 @@ def render_comparison(population, action, scope):
 
 
 def draw_comparison(table, action, caption):
-    fig, ax = plt.subplots(figsize=(9, max(2.5, len(table) * .55 + 1.65)))
+    footer = textwrap.fill(caption, 120)
+    footer_bottom = 0.15
+    footer_height = 0.16 * len(footer.splitlines())
+    # Reserve room for the tick labels and axis title above the caption.
+    plot_bottom = footer_bottom + footer_height + 0.70
+    plot_height = max(1.30, 0.46 * len(table))
+    figure_height = plot_bottom + plot_height + 0.45
+    fig, ax = plt.subplots(figsize=(9, figure_height))
+    fig.subplots_adjust(left=0.30, right=0.97, bottom=plot_bottom / figure_height,
+                        top=1 - 0.45 / figure_height)
     colors = [ACCENT if group == "Trust when easy to verify" else GREY for group in table["trust_group"]]
     bars = ax.barh(table["trust_group"], table["share_pct"], color=colors, height=.56)
     values = [
@@ -98,9 +107,6 @@ def draw_comparison(table, action, caption):
     ax.grid(axis="x", alpha=.15)
     ax.set_axisbelow(True)
 
-    footer = textwrap.fill(caption, 128)
-    footer_height = (.13 + .15 * len(footer.splitlines())) / fig.get_figheight()
-    fig.text(.02, .02, footer, fontsize=8, va="bottom")
-    fig.tight_layout(rect=(0, footer_height, 1, 1))
+    fig.text(0.025, footer_bottom / figure_height, footer, fontsize=8, va="bottom")
     st.pyplot(fig)
     plt.close(fig)
